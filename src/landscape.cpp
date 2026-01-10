@@ -373,8 +373,16 @@ TCell TLandscape::ChoosePoint(const THomeRange& homerange,
       bestneigh.push_back(i);
    }
  int rndneigh = simulator->sto->IRandom(0,bestneigh.size()-1);
+ //neighbors.erase(bestneigh[rndneigh]);
+ //return *(bestneigh[rndneigh]);
+ // Save the element (not the iterator) from the chosen neighbor
+ TCell chosen_cell = *(bestneigh[rndneigh]);
+
+ // Erase the chosen neighbor from the neighbors container
  neighbors.erase(bestneigh[rndneigh]);
- return *(bestneigh[rndneigh]);
+
+ // Return the saved value
+ return chosen_cell;
 }
 
 //---------------------------------------------------------------------------

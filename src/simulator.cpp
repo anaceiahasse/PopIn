@@ -77,11 +77,14 @@ TSimulator::TSimulator(const TSimParam& param)
  
  // setlles the home range of each individual in the initial population
  for_each(population.begin(),population.end(),
-          mem_fun_ref(&TIndividual::SettleHomeRange));
+          //mem_fun_ref(&TIndividual::SettleHomeRange));
+          [](TIndividual& ind) {ind.SettleHomeRange();}
+          ); //to address clang error on mem_fun_ref deprecation in c++17 
  
 //kill floaters (individuals with empty home ranges)
  population.erase(remove_if(population.begin(),population.end(),
-                            mem_fun_ref(&TIndividual::HasEmptyHomeRange)),
+                           // mem_fun_ref(&TIndividual::HasEmptyHomeRange)),
+                           [](TIndividual& ind) { return ind.HasEmptyHomeRange(); }), //to address clang error
                   population.end());
  
  //writes in the output file the list of the cells of each individual and the ages of each individual
@@ -105,7 +108,8 @@ void TSimulator::Step()
     
  //kill adults randomly and remove them from the population (adult mortality)
  population.erase(remove_if(population.begin(),population.end(),
-                            mem_fun_ref(&TIndividual::ApplyMortality)),
+                            //mem_fun_ref(&TIndividual::ApplyMortality)),
+                            [](TIndividual& ind) {return ind.ApplyMortality(); }), //to address clang error
                   population.end());
     
  landscape->Update(population);  //actualize matrix of free cells opened by adult mortality
@@ -113,16 +117,20 @@ void TSimulator::Step()
     
  //kill juveniles randomly and remove them from the population (first stage of juvenile mortality)
  popjuv.erase(remove_if(popjuv.begin(),popjuv.end(),
-                            mem_fun_ref(&TIndividual::ApplyMortality)),
+                            //mem_fun_ref(&TIndividual::ApplyMortality)),
+                            [](TIndividual& ind) {return ind.ApplyMortality(); }), //to address clang error
                   popjuv.end());
  
  //settle the home-range of each juvenile
  for_each(popjuv.begin(),popjuv.end(),
-          mem_fun_ref(&TIndividual::SettleHomeRange));
+          //mem_fun_ref(&TIndividual::SettleHomeRange));
+          [](TIndividual& ind) {ind.SettleHomeRange();}
+          ); //to address clang error on mem_fun_ref deprecation in c++17 
  
  //kill juveniles without home-range (floaters)
  popjuv.erase(remove_if(popjuv.begin(),popjuv.end(),
-                            mem_fun_ref(&TIndividual::HasEmptyHomeRange)),
+                            //mem_fun_ref(&TIndividual::HasEmptyHomeRange)),
+                            [](TIndividual& ind) { return ind.HasEmptyHomeRange(); }), //to address clang error
                   popjuv.end());
  
  //insert juveniles into the adult population

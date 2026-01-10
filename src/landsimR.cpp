@@ -36,15 +36,18 @@ List indmodelseC(
 
   std::vector<double> landc = as< std::vector<double> >(land_r);
 
-  double land[landc.size()];
+//  double land[landc.size()];
+  std::vector<double> land(landc.size()); //to address warning in clang on variable length arrays
   for(int i=0;i<landc.size();i++)
     land[i]=landc[i];
 
 // Stores the simulation parameters in the object param
-TSimParam param;
+  TSimParam param;
 
-   param.land = new Mat_DP(land,nrow,ncol); 
+//   param.land = new Mat_DP(land,nrow,ncol); 
+  param.land = new Mat_DP(land.data(), nrow, ncol); // to address clang compiler error
       //stores the landscape passed from R
+      
    param.initpopulation = init_population;
    param.nsteps = n_steps;
    param.hrsize = hr_size;
