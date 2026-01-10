@@ -1,3 +1,15 @@
+# macOS
 .DS_Store
+
+# Xcode
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/
+DerivedData/
+
+# Debug folder with main
 debug_landsim/
-README_LOCAL.txt
+
+# R
+.Rhistory
+.RData
+.Rproj.user
