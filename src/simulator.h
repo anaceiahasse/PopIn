@@ -31,6 +31,8 @@ struct TSimParam
  int initpopulation;     // initial population size
  int nsteps;             // number of steps in simulation
  int hrsize;             // home range size
+                         // =0: it uses a mechanistic central place forager with territory size depending on landscape
+                         // >0: it uses a simple central place forager with constant territory size equal to hrsize
  double birthrate;       // fecundity per individual (see CalculateFledglings for stochastic/determinitisc options)
  int breedingage;        // age of first breeding
  double survival;
@@ -55,6 +57,16 @@ struct TSimParam
     // Probability of avoiding neighbors during dispersal. Takes values between 0 and 1.
  double sinkmortality;
     // Probability (per dispersal step) of dying in a sink habitat (habitat quality 0, eg. roads)
+ double pursuitspeed;
+    // speed of the animal while travelling to cell in m/s
+ double preyenergy;
+    // energy content of the prey in calories
+ double waitingenergy;
+    // energy spent per unit time while waiting (cal/s)
+ double pursuitenergy;
+    // energy spent per unit time while pursuing prey (cal/s)
+ double preydensity;
+    // preu density in #/s in the best habitat quality (i.e. when habita quality is one)
  string filename;
 };
 
@@ -82,6 +94,11 @@ class TSimulator
         double sinkmortality;
         string filename;
         double optimalfitness;
+        double pursuitspeed;
+        double preyenergy;
+        double waitingenergy;
+        double pursuitenergy;
+        double preydensity;
  public:
         TSimulator(const TSimParam&);
         ~TSimulator();
@@ -100,6 +117,11 @@ class TSimulator
         double GetSinkAvoidance() {return sinkavoidance;}
         double GetNeighAvoidance() {return neighavoidance;}
         double GetSinkMortality() {return sinkmortality;}
+        double GetPursuitSpeed() {return pursuitspeed;}
+        double GetPreyEnergy() {return preyenergy;}
+        double GetWaitingEnergy() {return waitingenergy;}
+        double GetPursuitEnergy() {return pursuitenergy;}
+        double GetPreyDensity() {return preydensity;}
     
         int GetStep() {return step;}
 		int GetNSteps() {return nsteps;}

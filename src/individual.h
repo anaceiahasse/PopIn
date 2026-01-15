@@ -23,6 +23,7 @@ class TIndividual
          THomeRange homerange;
          TCell hrcenter;
          TCell hrcentermother;
+         double hrfitness;
          TSimulator* simulator;
          void CalculateFledglings();
 };

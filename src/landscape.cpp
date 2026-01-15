@@ -302,18 +302,23 @@ bool TLandscape::PlaceHomeRange(THomeRange& homerange,
  return false;    // if it was not possible to find a start cell fails
 }
 
-//---------------------------------------------------------------------------
+//ExpandHomeRange expands the home range from a starting cell in the list homerange until a stop condition is met, storing the results in homerange
 
 bool TLandscape::ExpandHomeRange(THomeRange& homerange)
 {
  TNeighbors neighbors;
+ double max; //max marginal value of neighbors for mechanistic CPF
 
- while (homerange.size() < simulator->GetHomeRangeSize())
+ while (homerange.size() < simulator->GetHomeRangeSize() ||
+        simulator->GetHomeRangeSize() ==0 ) //keeping adding cells to homerange until stop criterion, one cell at a time
    {
    CalculateNeighbors(homerange, neighbors);
    if (neighbors.empty())
       return false;
-   TCell pt = ChoosePoint(homerange, neighbors);
+   TCell pt = ChoosePoint(homerange, neighbors, max);
+   if (simulator->GetHomeRangeSize()==0) // mechanistic central place forager model stop criterion
+       if (max<=0)
+           return true;
    mfree[pt.x][pt.y]=-1;
    homerange.push_back(pt);
    }
@@ -351,18 +356,28 @@ void TLandscape::CalculateNeighbors(THomeRange& homerange,
 
 //---------------------------------------------------------------------------
 
-TCell TLandscape::ChoosePoint(const THomeRange& homerange,
-                              TNeighbors& neighbors)
+TCell TLandscape::ChoosePoint(THomeRange& homerange,
+                              TNeighbors& neighbors, double& max)
 {
  TCell ctr = HomeRangeCenter(homerange);
+ double currentfitness=0;
+ if (simulator->GetHomeRangeSize()==0)
+     currentfitness=CalculateFitness(homerange, ctr);
 
  TNeighbors::iterator i;
- double max=-10000.;
+ max=-10000.;
  deque<TNeighbors::iterator> bestneigh;
  double val;
  for (i=neighbors.begin(); i!=neighbors.end(); ++i)
    {
-   val = EvaluatePoint(*i,ctr);
+   if (simulator->GetHomeRangeSize()>0)   // simple central place forager model
+       val = EvaluatePoint(*i,ctr);
+   else //mechanistic model
+   {
+       homerange.push_back(*i);  //potential new home-range
+       val = CalculateFitness(homerange,ctr)-currentfitness;
+       homerange.pop_back();     //revert to current home-range
+   }
    if (val>max)
       {
       max = val;
@@ -416,6 +431,45 @@ double TLandscape::EvaluatePoint (const TCell& pt, const TCell& ctr)
  return mland[pt.x][pt.y]*(1-distw);
 }
 
+double TLandscape::EvaluateResourceDensity (const TCell& pt)
+{
+    return mland[pt.x][pt.y]*simulator->GetPreyDensity();
+}
+
+double TLandscape::EvaluateTravelDistance (const TCell& pt, const TCell& ctr)
+{
+    return mland[pt.x][pt.y]* simulator->GetPreyDensity() *
+        2*sqrt(Distance(pt, ctr))/simulator->GetPursuitSpeed();
+}
+
+
+double TLandscape::CalculateFitness(const THomeRange& homerange, const TCell& hrcenter)
+{
+ double R = 0;  //fitness equals the total resources or energy yield per unit time from the territory
+ if (simulator->GetHomeRangeSize()>0)   // simple central place forager model
+     for (THomeRange::const_iterator i=homerange.begin();
+          i!=homerange.end(); i++)
+             R+=EvaluatePoint(*i,hrcenter);
+ else //mechanistic central place forager model
+ {
+     double q = 0; // total resources (per unit time) in the territory
+     double d = 0; // sum of travel distances weighted by their resource density;
+     for (THomeRange::const_iterator i=homerange.begin();
+          i!=homerange.end(); i++)
+     {
+         q+=EvaluateResourceDensity(*i);
+         d+=EvaluateTravelDistance(*i,hrcenter);
+     }
+     double tw = 1 / q;
+     double tp = d / q;
+     double e = simulator->GetPreyEnergy();
+     double ew = simulator->GetWaitingEnergy();
+     double ep = simulator->GetPursuitEnergy();
+     R = (e -ew * tw - ep * tp)/(tw + tp);
+}
+ return R;
+}
+
 //---------------------------------------------------------------------------
 double TLandscape::CalculateOptimalFitness ()
 {
@@ -426,16 +480,39 @@ double TLandscape::CalculateOptimalFitness ()
  homerange.push_back(start);
  ExpandHomeRange(homerange);
  TCell hrcenter = HomeRangeCenter(homerange);
- double d = 0;
- for (THomeRange::iterator i=homerange.begin();
-      i!=homerange.end(); i++)
-         d+=EvaluatePoint(*i,hrcenter);
- return d;
+ return CalculateFitness(homerange,hrcenter);
 }
 
-//---------------------------------------------------------------------------
+// Distance calculates the square of the distance between cells c1 and c2
 double Distance(const TCell& c1, const TCell& c2)
 {
  return SQR(c1.x-c2.x)+SQR(c1.y-c2.y);
 }
 
+//---------------------------------------------------------------------------
+/* EvaluateMarginalValue based on Taylor approximation
+//TEnergyVars contains the variables need to calculate the enery yield per unit time incrementally
+struct TEnergyVars
+ {
+     double sumdistances; //abundance weighted sum of distances from hrcenter to all the cells in the territory
+     double sumabundances; //sum of prey abundance across all the cells of the territory
+     double marginalvalue; // marginal E/T for additional cell in home-rance
+ };
+double e = simulator->GetPreyEnergy();
+double ew = simulator->GetWaitingEnergy();
+double ep = simulator->GetPursuitEnergy();
+
+double tp = evars.sumdistances / evars.sumabundances;
+double tw = 1/evars.sumabundances;
+// Compute partial derivatives
+double dR_dtw = - (e - ep * tp + ew * tp) / SQR(tp + tw);
+double dR_dtp = - (e - ew * tw + ep * tw) / SQR(tp + tw);
+   
+// change in waiting time if we add this cell
+double delta_tw = - EvaluateResourceDensity(pt) / SQR(evars.sumabundances);
+
+// change in pursuit time if we add this cell
+double delta_tp = (EvaluateResourceDensity(pt) / evars.sumabundances) * (EvaluateTravelDistance(pt,ctr) - tp);
+
+return dR_dtw * delta_tw + dR_dtp * delta_tp;
+*/
