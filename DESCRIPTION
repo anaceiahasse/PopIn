@@ -2,7 +2,7 @@ Package: PopIn
 Type: Package
 Title: impact of linear Infrastructures on Populations
 Version: 1.1
-Date: 2026-01-22
+Date: 2026-01-23
 Author: Ana Ceia-Hasse, Luís Borda-de-Água, Henrique M. Pereira
 Maintainer: Ana Ceia-Hasse <anaceiahasse@yahoo.com>
 Description: Includes functions to compute dispersal variance, population growth 
