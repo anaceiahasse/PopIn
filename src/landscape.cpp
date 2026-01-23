@@ -2,6 +2,7 @@
 #include <vector>
 #include <numeric>
 #include <deque>
+#include <iterator>
 #include "landscape.h"
 #include "simulator.h"
 #include "individual.h"
