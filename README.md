@@ -10,7 +10,7 @@ Ana Ceia Hasse, Luis Borda-de-Água Henrique M. Pereira
 Version 1.1, 21.1.2026  
 Added the mechanistic central place forager model (called trhough indmodel with hrsize=0)
 
-Version 1.0, 24.10.2017 
+Version 1.0, 24.10.2017   
 First version of the package released on GitHub.
 
 ## Licence
