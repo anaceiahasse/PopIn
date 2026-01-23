@@ -1,10 +1,15 @@
 # macOS
 .DS_Store
+**/.DS_Store
 
 # Xcode
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/
-DerivedData/
+
+#c++ binary biles
+src/*.o
+src/*.so
+src/*.dll
 
 # Debug folder with main
 debug_landsim/
