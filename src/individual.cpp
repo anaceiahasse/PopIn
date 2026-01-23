@@ -25,8 +25,11 @@ void TIndividual::SettleHomeRange()
     
  if (!landscape->PlaceHomeRange(homerange,hrcentermother))   // tries to setlle a home-range
    homerange.clear();                                   // if not sucessful clears home-range
- else hrcenter = landscape->HomeRangeCenter(homerange); //else calculates the center of the HR
-	
+ else
+ {
+     hrcenter = landscape->HomeRangeCenter(homerange); //else calculates the center of the HR
+     hrfitness = landscape->CalculateFitness(homerange, hrcenter); //and the fitness of the HR;
+ }
 }
 
 
@@ -78,21 +81,17 @@ void TIndividual::CalculateFledglings()
 {
  if (age >= simulator->GetBreedingAge())  //if age is greater than breeding age
    {
-   TLandscape* land = simulator->GetLandscape();
-   double d = 0;
+  
+   double b = 0; // fecundity
 
-   for (THomeRange::iterator i=homerange.begin();  //sums the fitness (energy yield) over all the cells of the home range
-        i!=homerange.end(); i++)
-     d+=land->EvaluatePoint(*i,hrcenter);
-   // d = simulator->GetBirthRate();                // even if an individual ends up on a sink habitat at the end of the dispersal steps, it can still reproduce
-	   
-   d *= simulator->GetBirthRate();           // multiplies fitness by fecundity (b0 in the model)
+      
+   b = hrfitness * simulator->GetBirthRate();           // multiplies fitness by fecundity (b0 in the model)
 												  // this was active in the initial version
-   d /= simulator->GetOptimalFitness();           // normalizes by the optimal home-range fitness (Phi in the model)
+   b /= simulator->GetOptimalFitness();           // normalizes by the optimal home-range fitness (Phi in the model)
    if (simulator->GetSurvival()>=1.0)             //Deterministic simulation
-      fledglings = iround(d);                     //The number of fledglings equals the fecundity
+      fledglings = iround(b);                     //The number of fledglings equals the fecundity
    else
-      fledglings = simulator->sto->Poisson(d);    //The number of fledglings is a Poisson with mean equal to fecundity
+      fledglings = simulator->sto->Poisson(b);    //The number of fledglings is a Poisson with mean equal to fecundity
    }
  else fledglings = 0;    //if individual has not reached breeding age
 }

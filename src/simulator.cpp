@@ -18,19 +18,9 @@ TSimulator::TSimulator(const TSimParam& param)
  struct timeval time; 
  gettimeofday(&time,NULL);
 	
- // microsecond has 1 000 000
- // Assuming you did not need quite that accuracy
- // Also do not assume the system clock has that accuracy.
- // srand((time.tv_sec * 1000) + (time.tv_usec / 1000));
- // The trouble here is that the seed will repeat every
- // 24 days or so.
-	
- // If you use 100 (rather than 1000) the seed repeats every 248 days.
-	
- // Do not make the MISTAKE of using just the tv_usec
- // This will mean your seed repeats every second.
-	
- long int seed=(time.tv_sec * 100) + (time.tv_usec / 100);	
+ int seed = static_cast<int>(
+                             (time.tv_sec ^ time.tv_usec) & 0x7fffffff
+                             ); // time based seed using xor
  //long int seed = time(0);      // random seed
  sto=new StochasticLib1(seed); // make instance of random library
 
@@ -48,6 +38,11 @@ TSimulator::TSimulator(const TSimParam& param)
  neighavoidance=param.neighavoidance;
  sinkavoidance=param.sinkavoidance;
  sinkmortality=param.sinkmortality;
+ pursuitspeed=1.3; //values that give optimal home range size of around 64
+ preyenergy=10;
+ waitingenergy=0.1;
+ pursuitenergy=0.5;
+ preydensity=0.005;
     
  filename=param.filename;
 
@@ -159,7 +154,8 @@ void TSimulator::OutputParameters()
     os << "InitialPopulation -> " << initpopulation << ", ";
     os << "DistanceWeight -> " << distanceweight << ", ";
     os << "DispersalDistance -> " << dispersaldistance << ", ";
-    os << "DispersalMode -> " << dispersalmode;
+    os << "DispersalMode -> " << dispersalmode << ", ";
+    os << "PursuitSpeed -> " << pursuitspeed;
     os << "};\n";
     os << "landscape = \n" << *landscape << ";\n";
     // landscape is a matrix with the habitat; each cell has the value of the habitat affinity for that cell

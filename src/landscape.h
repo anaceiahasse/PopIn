@@ -39,7 +39,10 @@ class TLandscape
    bool PlaceHomeRange(THomeRange&, TCell&);
    void Update(const TPopulation&);
    double EvaluatePoint (const TCell& pt, const TCell& ctr);
+   double EvaluateTravelDistance (const TCell&, const TCell&);
+   double EvaluateResourceDensity (const TCell&);
    TCell HomeRangeCenter(const THomeRange&);
+   double CalculateFitness(const THomeRange&, const TCell&);
    double CalculateOptimalFitness();
  private:
    bool ChooseStartingPoint(TCell&, TCell&);
@@ -48,7 +51,7 @@ class TLandscape
    bool ChooseStartingPointMode2(TCell&, TCell&);
    bool ExpandHomeRange(THomeRange&);
    void CalculateNeighbors(THomeRange&, TNeighbors&);
-   TCell ChoosePoint(const THomeRange& homerange, TNeighbors& neighbors);
+   TCell ChoosePoint(THomeRange& homerange, TNeighbors& neighbors, double&);
 
    int xmax;
    int ymax;
