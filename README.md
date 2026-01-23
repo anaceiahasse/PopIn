@@ -4,7 +4,7 @@ PopIn - An R package for assessing the impact of linear infrastructures on popul
 This package includes the landsim model (callable with indmodel()) of the paper **Pereira et al. (in review). The carrying capacity of a fragmented landscape.
 
 ## Authors
-Ana Ceia Hasse, Luis Borda-de-Água Henrique M. Pereira
+Ana Ceia Hasse, Luis Borda-de-Água, Henrique M. Pereira
 
 ## Version history
 Version 1.1, 21.1.2026  
